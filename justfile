@@ -30,6 +30,13 @@ fmt:
 fmt-check:
   cargo fmt -- --check
 
+[group: 'test']
+fuzz TARGET='parse' *ARGS:
+  mkdir -p fuzz/corpus/{{ TARGET }}
+  cargo +nightly fuzz run {{ TARGET }} fuzz/corpus/{{ TARGET }} \
+    submodules/readability/test/test-pages/* \
+    -- -dict=fuzz/parse.dict {{ ARGS }}
+
 [group: 'release']
 publish:
   ./bin/publish
