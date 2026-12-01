@@ -121,7 +121,21 @@ pub(crate) fn parse_int(value: &str) -> Option<i64> {
 
 #[cfg(test)]
 mod tests {
-  use super::*;
+  use {super::*, proptest::prelude::*};
+
+  proptest! {
+    #[test]
+    fn parse_int_leading_integer(
+      whitespace in "[ \t\n]{0,2}",
+      value in any::<i64>(),
+      suffix in "([^0-9].*)?",
+    ) {
+      prop_assert_eq!(
+        super::parse_int(&format!("{whitespace}{value}{suffix}")),
+        Some(value),
+      );
+    }
+  }
 
   #[track_caller]
   fn is_data_table(html: &str) -> bool {
