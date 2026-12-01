@@ -81,7 +81,8 @@ jobs:
         TARGET: ${{ matrix.target }}
       run: |
         mkdir -p "fuzz/corpus/$TARGET"
-        cargo +nightly fuzz run "$TARGET" "fuzz/corpus/$TARGET" \
+        cargo +nightly fuzz run --target x86_64-unknown-linux-gnu \
+          "$TARGET" "fuzz/corpus/$TARGET" \
           submodules/readability/test/test-pages/* \
           -- -dict=fuzz/parse.dict -max_total_time=60 -timeout=10
 
