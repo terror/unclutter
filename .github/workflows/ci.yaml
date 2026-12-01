@@ -49,6 +49,43 @@ jobs:
         flags: unit
         fail_ci_if_error: true
 
+  fuzz:
+    strategy:
+      matrix:
+        target:
+        - parse
+        - parse_options
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+        submodules: recursive
+
+    - uses: actions-rust-lang/setup-rust-toolchain@166cdcfd11aee3cb47222f9ddb555ce30ddb9659
+      with:
+        toolchain: nightly
+
+    - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+      with:
+        workspaces: fuzz
+
+    - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c
+      with:
+        tool: cargo-fuzz
+
+    - name: Fuzz
+      env:
+        TARGET: ${{ matrix.target }}
+      run: |
+        mkdir -p "fuzz/corpus/$TARGET"
+        cargo +nightly fuzz run --target x86_64-unknown-linux-gnu \
+          "$TARGET" "fuzz/corpus/$TARGET" \
+          submodules/readability/test/test-pages/* \
+          -- -dict=fuzz/parse.dict -max_total_time=60 -timeout=10
+
   lint:
     runs-on: ubuntu-latest
 
