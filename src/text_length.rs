@@ -71,7 +71,22 @@ impl From<&str> for TextLength {
 
 #[cfg(test)]
 mod tests {
-  use super::*;
+  use {super::*, proptest::prelude::*};
+
+  proptest! {
+    #[test]
+    fn add_matches_concatenation(
+      parts in prop::collection::vec("[ \n\u{a0}a\u{1F600}]{0,4}", 0..4),
+    ) {
+      prop_assert_eq!(
+        parts
+          .iter()
+          .map(|part| TextLength::from(part.as_str()))
+          .fold(TextLength::default(), Add::add),
+        TextLength::from(parts.concat().as_str()),
+      );
+    }
+  }
 
   #[test]
   fn add() {
